@@ -67,8 +67,7 @@ export default function Home() {
         dangerouslySetInnerHTML={{ __html: jsonLdScript(jsonLd) }}
       />
       {/*
-        The interactive guide is client-only (ssr: false), so it contributes no
-        server-rendered text or links. This visually-hidden block gives search
+        The guide prerenders its loading state and fetches the catalogue on mount. This visually-hidden block gives search
         engines crawlable Hebrew content for the homepage (targeting "קפה
         ספיישלטי" / "בתי קפה ספיישלטי") plus internal links to every city and
         theme landing page, and gives assistive tech a real heading + skip nav.
