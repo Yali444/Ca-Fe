@@ -25,6 +25,7 @@ interface ShopsViewProps {
   paginatedGroupedShops: { area: string; shops: CoffeeShop[] }[] | null;
   /** Total shop count per area, before pagination, for the area headers. */
   groupedAreaTotalCounts: Map<string, number>;
+  allRegionsCount: number;
   availableRegions: { area: MainArea; count: number }[];
   addressLocation: LatLng | null;
   userLocation: LatLng | null;
@@ -63,6 +64,7 @@ export function ShopsView({
   paginatedFilteredShops,
   paginatedGroupedShops,
   groupedAreaTotalCounts,
+  allRegionsCount,
   availableRegions,
   addressLocation,
   userLocation,
@@ -191,7 +193,7 @@ export function ShopsView({
                 >
                   <div className="flex w-max snap-x snap-proximity justify-start gap-2 pb-1 pr-14 md:pr-3 after:block after:w-0 after:flex-shrink-0 after:content-[''] after:md:w-16">
                     {[
-                      { area: null as MainArea | null, label: "הכל", count: availableRegions.reduce((sum, r) => sum + r.count, 0) },
+                      { area: null as MainArea | null, label: "הכל", count: allRegionsCount },
                       ...availableRegions.map((r) => ({ area: r.area as MainArea | null, label: r.area, count: r.count })),
                     ].map(({ area, label, count }) => {
                       const active = selectedRegionFilter === area;

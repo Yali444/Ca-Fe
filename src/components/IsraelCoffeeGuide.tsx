@@ -692,13 +692,7 @@ export default function IsraelCoffeeGuide() {
     setFitBoundsEnabled(false);
   };
 
-  // Every filter *except* region, hidden and online-only, applied once.
-  //
-  // The visible list and the region-chip counts need the same seven
-  // predicates, and each used to evaluate them independently over the whole
-  // catalogue — including `isConfirmedOpenNow`, which parses opening hours per shop.
-  // Sharing one pass halves that work and, more importantly, removes the
-  // duplicated copy of the logic that had already drifted between the two.
+  // Apply the shared predicates once for results and facet counts.
   const shopsMatchingOtherFilters = useMemo(() => {
     return coffeeShops.filter((shop) => {
       // Filter by sells beans
@@ -710,7 +704,7 @@ export default function IsraelCoffeeGuide() {
       // Exclude roastery-only places from the list unless online-only filter is active
       // (online-only filter is specifically designed to surface those places + workshops)
       const isWorkshops = shop.type === 'workshops';
-      const matchesRoasteryOnlyFilter = onlineOnlyFilter ? (shop.roasteryOnly === true || shop.isOnlineOnly === true || isWorkshops) : !shop.roasteryOnly;
+      const matchesRoasteryOnlyFilter = onlineOnlyFilter ? (shop.isOnlineOnly === true || isWorkshops) : !shop.roasteryOnly;
 
       // Filter by "Open Now"
       const matchesOpenNow = showOpenNowOnly ? (isWorkshops || isConfirmedOpenNow(shop.hours)) : true;
@@ -734,30 +728,17 @@ export default function IsraelCoffeeGuide() {
   const brewMethodCounts = useMemo(() => {
     const counts: Record<string, number> = Object.fromEntries(BREW_METHODS.map(method => [method, 0]));
     for (const shop of shopsMatchingOtherFilters) {
-      if (onlineOnlyFilter && !shop.isOnlineOnly && shop.type !== "workshops") continue;
       if (selectedRegionFilter !== null && !shop.isOnlineOnly && getAreaForCity(shop.location) !== selectedRegionFilter) continue;
       for (const method of filterBrewMethods(shop.brewMethods ?? [])) counts[method] += 1;
     }
     return counts;
-  }, [shopsMatchingOtherFilters, onlineOnlyFilter, selectedRegionFilter]);
+  }, [shopsMatchingOtherFilters, selectedRegionFilter]);
 
   // Calculate filtered shops - must be before useEffect that uses it
   const filteredShops = useMemo(() => {
-    let shops = shopsMatchingNonRegionFilters.filter((shop) => {
-      const isWorkshops = shop.type === 'workshops';
-
-      // Filter by online-only: show online-only roasteries and workshops places
-      const matchesOnlineOnly = onlineOnlyFilter ? (shop.isOnlineOnly === true || isWorkshops) : true;
-
-      // Filter by region — online-only places have no physical region so they always pass
-      const matchesRegion = selectedRegionFilter === null || shop.isOnlineOnly === true || getAreaForCity(shop.location) === selectedRegionFilter;
-
-      // `hidden` is not checked here: usePlaceData drops hidden records at the
-      // fetch boundary, so one never reaches this pipeline. The check used to
-      // live here alone, which is how the region chip counts — computed from
-      // the pre-region list — ended up disagreeing with the list below them.
-      return matchesOnlineOnly && matchesRegion;
-    });
+    let shops = shopsMatchingNonRegionFilters.filter(shop =>
+      selectedRegionFilter === null || shop.isOnlineOnly || getAreaForCity(shop.location) === selectedRegionFilter
+    );
 
     // Sort order:
     //  • When a GPS location is known, distance always wins (most useful).
@@ -776,7 +757,7 @@ export default function IsraelCoffeeGuide() {
     }
 
     return shops;
-  }, [shopsMatchingNonRegionFilters, userLocation, onlineOnlyFilter, selectedRegionFilter]);
+  }, [shopsMatchingNonRegionFilters, userLocation, selectedRegionFilter]);
 
   // Physical shops only — for map rendering (online-only places have no location)
   const mapShops = useMemo(() => filteredShops.filter(s => !s.isOnlineOnly), [filteredShops]);
@@ -1014,6 +995,7 @@ export default function IsraelCoffeeGuide() {
               paginatedFilteredShops={paginatedFilteredShops}
               paginatedGroupedShops={paginatedGroupedShops}
               groupedAreaTotalCounts={groupedAreaTotalCounts}
+              allRegionsCount={shopsMatchingNonRegionFilters.length}
               availableRegions={availableRegions}
               addressLocation={addressLocation}
               userLocation={userLocation}

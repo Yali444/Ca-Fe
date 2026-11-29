@@ -1,5 +1,6 @@
 "use client";
 
+import { preload } from "react-dom";
 import dynamic from "next/dynamic";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { InitialLoading } from "@/components/InitialLoading";
@@ -21,6 +22,8 @@ const IsraelCoffeeGuide = dynamic(() => import("@/components/IsraelCoffeeGuide")
 });
 
 export default function HomeClient() {
+  // Start the catalogue request while the browser downloads the guide bundle.
+  preload("/data/cafes.json", { as: "fetch", crossOrigin: "anonymous" });
   return (
     <ErrorBoundary>
       <IsraelCoffeeGuide />
