@@ -16,6 +16,7 @@ export type Place = BusinessDetails & {
   id: string;
   /** Raw numeric id from cafes.json — the key /cafe/<id> is prerendered under. */
   datasetId?: string;
+  passportEligible?: boolean;
   name: string;
   city: string | null;
   address: string | null;

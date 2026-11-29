@@ -1,5 +1,6 @@
 "use client";
 
+import { VisitButton } from "@/components/passport/VisitButton";
 import React, { useMemo, useState } from "react";
 import { NewCafeBadge } from "@/components/NewCafeBadge";
 import Image from "next/image";
@@ -148,6 +149,11 @@ const ShopCard = React.memo(function ShopCard({
 
       {/* Content */}
       <div className="flex flex-1 flex-col gap-2.5 p-5">
+        {shop.passportEligible && (
+          <div className="self-start">
+            <VisitButton cafeId={shop.datasetId} name={shop.name} eligible />
+          </div>
+        )}
         <div className="space-y-1">
           <h3
             className="text-xl font-bold leading-tight text-foreground"

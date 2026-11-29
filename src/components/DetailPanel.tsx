@@ -1,4 +1,6 @@
 
+import { canMapShop } from "@/lib/coffee-shop";
+import { VisitButton } from "@/components/passport/VisitButton";
 import { BusinessInfo } from "@/components/BusinessInfo";
 import type { Dispatch, SetStateAction } from "react";
 import { useEffect, useRef } from "react";
@@ -320,6 +322,8 @@ export function DetailPanel({
                     </p>
                   </div>
 
+                  <VisitButton cafeId={selectedShop.datasetId} name={selectedShop.name} eligible={selectedShop.passportEligible} />
+
                   <p className="text-base leading-relaxed text-foreground" style={{ fontFamily: 'var(--font-aran), sans-serif' }}>
                     <FormattedDescription text={selectedShop.description} />
                   </p>
@@ -572,7 +576,7 @@ export function DetailPanel({
               </div>
 
               {/* Sticky primary action — always in thumb reach */}
-              <div
+              {canMapShop(selectedShop) && <div
                 className="flex-shrink-0 border-t border-black/5 dark:border-white/10 bg-white/85 dark:bg-zinc-900/85 px-4 pt-3 backdrop-blur-md"
                 style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom, 0px))' }}
               >
@@ -587,7 +591,7 @@ export function DetailPanel({
                   <span>נווט</span>
                   <Icon name="Navigation" className="h-5 w-5" />
                 </LiquidButton>
-              </div>
+              </div>}
             </motion.div>
           </>
         );

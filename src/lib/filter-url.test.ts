@@ -10,6 +10,12 @@ import { BREW_METHODS } from "@/lib/brew-methods";
 const aBrew = BREW_METHODS[0];
 
 describe("buildSearchFromFilters", () => {
+  it("keeps passport filters out of public links", () => {
+    const filters: FilterState = { ...initialFilterState, visitFilter: "visited", sellsBeansFilter: true };
+    expect(buildSearchFromFilters(filters)).toBe("beans=1");
+    expect(parseFiltersFromSearch("?visitFilter=visited&beans=1").filters).toEqual({ sellsBeansFilter: true });
+  });
+
   it("is empty for the default state", () => {
     expect(buildSearchFromFilters(initialFilterState)).toBe("");
   });

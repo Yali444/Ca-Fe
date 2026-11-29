@@ -18,6 +18,7 @@ const meta: CafeMeta = {
   name: "Test Cafe",
   location: "Tel Aviv",
   rawCity: "Tel Aviv",
+  passportEligible: true,
   address: "Dizengoff 1",
   description: "A cafe",
   image: "/images/x.png",

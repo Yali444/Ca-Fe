@@ -14,6 +14,7 @@
  *
  *   node scripts/validate-data.mjs
  */
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -73,6 +74,16 @@ function run() {
   // Public /cafe/N URLs must never silently change which cafe they identify.
   // New IDs and intentional business renames require a reviewed registry edit.
   const idRegistry = JSON.parse(fs.readFileSync(CAFE_ID_REGISTRY, "utf8"));
+  const baseRef = process.env.CAFE_ID_REGISTRY_BASE;
+  if (baseRef) {
+    const base = JSON.parse(execFileSync("git", ["show", `${baseRef}:scripts/cafe-id-registry.json`], {
+      cwd: ROOT,
+      encoding: "utf8",
+    }));
+    for (const [id, original] of Object.entries(base)) {
+      if (!Object.hasOwn(idRegistry, id)) err(id, original.name, "Reserved cafe ID was removed from the registry");
+    }
+  }
   const seenIds = new Set();
   const placeIds = new Map();
 
@@ -96,7 +107,9 @@ function run() {
 
     // --- coordinates -------------------------------------------------
     const k = c.coordinates;
-    if (!k || typeof k.lat !== "number" || typeof k.lng !== "number") {
+    if (k == null && (c.isOnlineOnly || (typeof c.address === "string" && c.address.trim()))) {
+      // List-only places can be discovered through their address or online listing.
+    } else if (!k || !Number.isFinite(k.lat) || !Number.isFinite(k.lng)) {
       err(id, name, "קואורדינטות חסרות או לא מספריות");
     } else if (
       k.lat < BBOX.minLat || k.lat > BBOX.maxLat ||

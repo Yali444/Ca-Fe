@@ -1,5 +1,6 @@
 "use client";
 
+import { isPassportEligible } from "@/lib/passport/eligibility";
 import type { BusinessDetails } from "@/types/business";
 
 import type { Roastery } from "@/types/roastery";
@@ -34,7 +35,7 @@ export type CafeRaw = BusinessDetails & {
   vibeTags: string[];
   instagramHandle: string;
   website: string;
-  coordinates: { lat: number; lng: number };
+  coordinates?: { lat: number; lng: number } | null;
   heroImage: string;
   isRoaster?: boolean;
   sellsBeans?: boolean;
@@ -54,6 +55,7 @@ export function transformCafeToRoastery(cafe: CafeRaw): Roastery {
   return {
     id: generatePlaceId(cafe.name, cafe.city),
     datasetId: String(cafe.id),
+    passportEligible: isPassportEligible(cafe),
     name: cafe.name,
     city: cafe.city || null,
     address: cafe.address || null,

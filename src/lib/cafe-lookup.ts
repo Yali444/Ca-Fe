@@ -1,4 +1,5 @@
 
+import { isPassportEligible } from "@/lib/passport/eligibility";
 import type { BusinessDetails } from "@/types/business";
 import cafesData from "../../public/data/cafes.json";
 import { normalizeCity } from "@/lib/cities";
@@ -18,6 +19,7 @@ export interface CafeMeta extends BusinessDetails {
   /** Raw city string from the dataset. The reviews/ratings key is derived from
    *  this (generatePlaceId(name, rawCity)), so it must NOT be normalized. */
   rawCity: string;
+  passportEligible: boolean;
   address: string | null;
   description: string;
   image: string;
@@ -106,6 +108,7 @@ function normalise(rec: RawCafe): CafeMeta {
     name: rec.name ?? "בית קפה",
     location: normalizeCity(rec.city),
     rawCity: rec.city ?? "",
+    passportEligible: isPassportEligible(rec),
     address: rec.address ?? null,
     description: rec.description ?? "",
     image: rec.heroImage || FALLBACK_IMAGE,
