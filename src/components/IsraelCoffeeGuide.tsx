@@ -1,4 +1,6 @@
 "use client";
+import { PassportStorageNotice } from "@/components/passport/VisitButton";
+import { usePassport } from "@/hooks/usePassport";
 import { BREW_METHODS, filterBrewMethods, matchesBrewMethods } from "@/lib/brew-methods";
 
 import React, { useState, useEffect, useMemo, useRef, useCallback } from "react";
@@ -7,6 +9,8 @@ import { MotionConfig } from "framer-motion";
 import { Icon } from "@/components/ui/Icon";
 import {
   type CoffeeShop,
+  canMapShop,
+  hasShopCoordinates,
   mapPlaceToCoffeeShop,
 } from "@/lib/coffee-shop";
 import { usePlaceData } from "@/hooks/usePlaceData";
@@ -72,18 +76,8 @@ export default function IsraelCoffeeGuide() {
   const { places: allPlaces, loading: placesLoading, error } = usePlaceData();
   
   // Transform all places to CoffeeShop format
-  const coffeeShops = useMemo(() => {
-    return allPlaces
-      .filter((place) => {
-        // `hidden` is not checked anywhere in this pipeline: usePlaceData drops
-        // hidden records at the fetch boundary, so they never become a Place.
-        // Online-only places don't need coords, they're rendered in lists only
-        if (place.isOnlineOnly) return true;
-        // Physical places need valid (non-null, non-zero) coordinates
-        return place.latitude != null && place.longitude != null && (place.latitude !== 0 || place.longitude !== 0);
-      })
-      .map(mapPlaceToCoffeeShop);
-  }, [allPlaces]);
+  const coffeeShops = useMemo(() => allPlaces.map(mapPlaceToCoffeeShop), [allPlaces]);
+  const { data: passport } = usePassport();
 
   const { favorites, toggleFavorite } = useFavorites();
   const getRating = useRatings();
@@ -106,13 +100,18 @@ export default function IsraelCoffeeGuide() {
     // Restore the last view on mobile so returning PWA users keep their context.
     // Desktop intentionally defaults to the map (the resize effect enforces it).
     if (typeof window === "undefined" || window.innerWidth >= 1024) return "shops";
-    const saved = window.localStorage.getItem("cafe-active-view");
-    return saved === "map" || saved === "shops" || saved === "about" ? saved : "shops";
+    try {
+      const saved = window.localStorage.getItem("cafe-active-view");
+      return saved === "map" || saved === "shops" || saved === "about" ? saved : "shops";
+    } catch {
+      return "shops";
+    }
   });
   const [flyToAddressKey, setFlyToAddressKey] = useState(0);
   const { filters, actions: filterActions } = useFilters();
   const {
     selectedBrewMethods,
+    visitFilter,
     sellsBeansFilter,
     favoritesFilter,
     showOpenNowOnly,
@@ -130,6 +129,7 @@ export default function IsraelCoffeeGuide() {
   const activeFilterCount =
     selectedBrewMethods.length +
     [
+      visitFilter !== "all",
       sellsBeansFilter,
       favoritesFilter,
       showOpenNowOnly,
@@ -259,7 +259,7 @@ export default function IsraelCoffeeGuide() {
     if (found) {
       pendingSharedCafeRef.current = cafeId;
       selectShop(found, true);
-      setActiveView("map");
+      if (canMapShop(found)) setActiveView("map");
     }
   }, [coffeeShops, selectShop]);
 
@@ -290,11 +290,14 @@ export default function IsraelCoffeeGuide() {
     const mine = new URLSearchParams(buildSearchFromFilters(filters));
     mine.forEach((value, key) => params.set(key, value));
     const qs = params.toString();
-    window.history.replaceState(
-      window.history.state,
-      "",
-      qs ? `?${qs}` : window.location.pathname,
-    );
+    const nextSearch = qs ? `?${qs}` : "";
+    if (window.location.search !== nextSearch) {
+      window.history.replaceState(
+        window.history.state,
+        "",
+        `${window.location.pathname}${nextSearch}${window.location.hash}`,
+      );
+    }
   }, [filters]);
 
   // Keep the URL in sync with the open cafe so the detail panel is shareable,
@@ -552,8 +555,9 @@ export default function IsraelCoffeeGuide() {
     if (typeof window !== "undefined" && window.innerWidth < 768) {
       setSidebarOpen(false);
     }
-    flyToShop(shop);
-  }, [setAddressQuery, setSearchFocused, setSearchHighlightIndex, setAddressSearchError, flyToShop]);
+    if (canMapShop(shop)) flyToShop(shop);
+    else selectShop(shop, true);
+  }, [setAddressQuery, setSearchFocused, setSearchHighlightIndex, setAddressSearchError, flyToShop, selectShop]);
 
   // Shared autocomplete dropdown for the unified search (desktop + mobile).
   //
@@ -693,8 +697,13 @@ export default function IsraelCoffeeGuide() {
   };
 
   // Apply the shared predicates once for results and facet counts.
+  const filteredVisits = visitFilter === "all" ? null : passport.visits;
   const shopsMatchingOtherFilters = useMemo(() => {
     return coffeeShops.filter((shop) => {
+      if (filteredVisits) {
+        if (!shop.passportEligible || !shop.datasetId) return false;
+        if (Boolean(filteredVisits[shop.datasetId]) !== (visitFilter === "visited")) return false;
+      }
       // Filter by sells beans
       const matchesSellsBeans = sellsBeansFilter ? shop.sellsBeans === true : true;
 
@@ -704,7 +713,9 @@ export default function IsraelCoffeeGuide() {
       // Exclude roastery-only places from the list unless online-only filter is active
       // (online-only filter is specifically designed to surface those places + workshops)
       const isWorkshops = shop.type === 'workshops';
-      const matchesRoasteryOnlyFilter = onlineOnlyFilter ? (shop.isOnlineOnly === true || isWorkshops) : !shop.roasteryOnly;
+      const matchesRoasteryOnlyFilter = onlineOnlyFilter
+        ? shop.isOnlineOnly === true || isWorkshops
+        : !shop.roasteryOnly || (shop.passportEligible && shop.visitMode === "public");
 
       // Filter by "Open Now"
       const matchesOpenNow = showOpenNowOnly ? (isWorkshops || isConfirmedOpenNow(shop.hours)) : true;
@@ -717,7 +728,7 @@ export default function IsraelCoffeeGuide() {
 
       return matchesSellsBeans && matchesFavorites && matchesRoasteryOnlyFilter && matchesOpenNow && matchesShabbat && matchesMatchaFilter;
     });
-  }, [coffeeShops, sellsBeansFilter, favoritesFilter, favorites, showOpenNowOnly, openShabbatFilter, noMatchaFilter, onlineOnlyFilter]);
+  }, [coffeeShops, sellsBeansFilter, favoritesFilter, favorites, showOpenNowOnly, openShabbatFilter, noMatchaFilter, onlineOnlyFilter, filteredVisits, visitFilter]);
 
   const shopsMatchingNonRegionFilters = useMemo(
     () => shopsMatchingOtherFilters.filter(shop => matchesBrewMethods(shop.brewMethods, selectedBrewMethods)),
@@ -748,9 +759,9 @@ export default function IsraelCoffeeGuide() {
     const sortLocation = userLocation;
     if (sortLocation) {
       shops = [...shops].sort((a, b) => {
-        const distanceA = calculateDistance(sortLocation.lat, sortLocation.lng, a.lat, a.lng);
-        const distanceB = calculateDistance(sortLocation.lat, sortLocation.lng, b.lat, b.lng);
-        return distanceA - distanceB;
+        const distanceA = hasShopCoordinates(a) ? calculateDistance(sortLocation.lat, sortLocation.lng, a.lat, a.lng) : Infinity;
+        const distanceB = hasShopCoordinates(b) ? calculateDistance(sortLocation.lat, sortLocation.lng, b.lat, b.lng) : Infinity;
+        return distanceA === distanceB ? byName(a, b) : distanceA - distanceB;
       });
     } else {
       shops = [...shops].sort(byName);
@@ -760,7 +771,7 @@ export default function IsraelCoffeeGuide() {
   }, [shopsMatchingNonRegionFilters, userLocation, selectedRegionFilter]);
 
   // Physical shops only — for map rendering (online-only places have no location)
-  const mapShops = useMemo(() => filteredShops.filter(s => !s.isOnlineOnly), [filteredShops]);
+  const mapShops = useMemo(() => filteredShops.filter(canMapShop), [filteredShops]);
 
   // Get available regions from filtered shops (before region filter is applied, but after other filters)
   // We need to recalculate without region filter to show all available regions
@@ -816,6 +827,7 @@ export default function IsraelCoffeeGuide() {
     setShopsToDisplay(12);
   }, [
     selectedBrewMethods,
+    visitFilter,
     sellsBeansFilter,
     showOpenNowOnly,
     userLocation,
@@ -899,6 +911,11 @@ export default function IsraelCoffeeGuide() {
         searchDropdown={searchDropdown}
         searchActiveDescendant={searchActiveDescendant}
         nearbyCount={filteredShops.length}
+        visitFilter={visitFilter}
+        onVisitFilterChange={(value) => {
+          filterActions.setVisitFilter(value);
+          setFitBoundsEnabled(false);
+        }}
         favoritesFilter={favoritesFilter}
         sellsBeansFilter={sellsBeansFilter}
         noMatchaFilter={noMatchaFilter}
@@ -917,6 +934,10 @@ export default function IsraelCoffeeGuide() {
         onToggleBrewMethod={toggleBrewMethod}
         onSuggestMissingPlace={suggestMissingPlace}
       />
+
+      <div className="pointer-events-none fixed inset-x-4 top-3 z-[10002] mx-auto max-w-sm">
+        <PassportStorageNotice />
+      </div>
 
       {/* Main Content */}
       <main
@@ -942,6 +963,11 @@ export default function IsraelCoffeeGuide() {
             <MapView
               activeFilterCount={activeFilterCount}
               mapShops={mapShops}
+              listOnlyCount={filteredShops.length - mapShops.length}
+              onOpenList={() => {
+                setActiveView("shops");
+                clearSelection();
+              }}
               addressLocation={addressLocation}
               userLocation={userLocation}
               lastSearchedAddress={lastSearchedAddress}
@@ -1194,8 +1220,13 @@ export default function IsraelCoffeeGuide() {
           open={mobileFiltersOpen}
           onClose={() => setMobileFiltersOpen(false)}
           selectedBrewMethods={selectedBrewMethods}
-        brewMethodCounts={brewMethodCounts}
+          brewMethodCounts={brewMethodCounts}
           sellsBeansFilter={sellsBeansFilter}
+          visitFilter={visitFilter}
+          onVisitFilterChange={(value) => {
+            filterActions.setVisitFilter(value);
+            setFitBoundsEnabled(false);
+          }}
           favoritesFilter={favoritesFilter}
           noMatchaFilter={noMatchaFilter}
           onlineOnlyFilter={onlineOnlyFilter}

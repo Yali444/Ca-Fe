@@ -7,7 +7,7 @@ import L from "leaflet";
 // Create custom marker icon with white circular background.
 // `dimmed` renders a desaturated, semi-transparent variant used for places
 // that are currently closed, so the map answers "what's open near me" at a glance.
-export const createCustomIcon = (iconUrl: string, opts?: { dimmed?: boolean }) => {
+export const createCustomIcon = (iconUrl: string, opts?: { dimmed?: boolean; visited?: boolean }) => {
   const dimmed = opts?.dimmed ?? false;
   return L.divIcon({
     className: dimmed ? 'custom-marker custom-marker-closed' : 'custom-marker',
@@ -34,6 +34,7 @@ export const createCustomIcon = (iconUrl: string, opts?: { dimmed?: boolean }) =
           "
         />
       </div>
+      ${opts?.visited ? '<span class="passport-marker-stamp" aria-hidden="true">✓</span>' : ""}
     `,
     iconSize: [30, 30],
     // The marker is a round 30×30 circle, so its anchor (the point pinned to

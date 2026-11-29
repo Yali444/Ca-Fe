@@ -9,6 +9,7 @@ export function normalizeCoffeePlace(roastery: Roastery): Place {
   return {
     id: roastery.id,
     datasetId: roastery.datasetId,
+    passportEligible: roastery.passportEligible,
     name: roastery.name,
     city: roastery.city || null,
     address: roastery.address || null,
@@ -36,6 +37,24 @@ export function normalizeCoffeePlace(roastery: Roastery): Place {
   } as Place;
 }
 
+// Simultaneous catalogue consumers share a request. A failed request can be retried.
+let pendingCatalogue: Promise<CafeRaw[]> | undefined;
+let catalogueConsumers = 0;
+
+function loadCatalogue() {
+  if (pendingCatalogue) return pendingCatalogue;
+  const request = fetch("/data/cafes.json").then(async (response) => {
+    if (!response.ok) throw new Error(`Failed to fetch cafes data: ${response.statusText}`);
+    const raw: unknown = await response.json();
+    if (!Array.isArray(raw)) throw new Error("Invalid catalogue");
+    return raw as CafeRaw[];
+  }).finally(() => {
+    if (pendingCatalogue === request) pendingCatalogue = undefined;
+  });
+  pendingCatalogue = request;
+  return request;
+}
+
 export function usePlaceData(): {
   places: Place[];
   loading: boolean;
@@ -47,6 +66,7 @@ export function usePlaceData(): {
 
   useEffect(() => {
     let cancelled = false;
+    catalogueConsumers += 1;
 
     const load = async () => {
       setLoading(true);
@@ -55,12 +75,7 @@ export function usePlaceData(): {
       if (cancelled) return;
 
       try {
-        // Load all places from cafes.json (contains both coffee and matcha places)
-        const response = await fetch("/data/cafes.json");
-        if (!response.ok) {
-          throw new Error(`Failed to fetch cafes data: ${response.statusText}`);
-        }
-        const cafesRaw: CafeRaw[] = await response.json();
+        const cafesRaw = await loadCatalogue();
 
         if (cancelled) return;
 
@@ -106,6 +121,8 @@ export function usePlaceData(): {
     load();
     return () => {
       cancelled = true;
+      catalogueConsumers -= 1;
+      if (catalogueConsumers === 0) pendingCatalogue = undefined;
     };
   }, []);
 

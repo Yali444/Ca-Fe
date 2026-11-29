@@ -75,66 +75,57 @@ export function MarkerClusterGroup({ children }: { children: React.ReactNode }) 
 }
 
 // ClusteredMarker component that adds markers to the cluster group
-export function ClusteredMarker({ position, icon, title, eventHandlers }: {
+export function ClusteredMarker({ position, icon, title, visited, eventHandlers }: {
   position: [number, number];
   icon: L.Icon | L.DivIcon;
-  /** Accessible name / native tooltip for the marker (e.g. the shop name). */
-  title?: string;
+  title: string;
+  visited: boolean;
   eventHandlers?: { click?: (e: L.LeafletMouseEvent) => void };
 }) {
   const clusterGroup = React.useContext(MarkerClusterGroupContext);
   const markerRef = React.useRef<L.Marker | null>(null);
-  const eventHandlersRef = React.useRef(eventHandlers);
-  // Destructure to primitives so the create/destroy effect below depends on the
-  // actual coordinates, not the identity of the `position` array. The parent
-  // passes a fresh `[lat, lng]` literal on every render, so depending on the
-  // array reference tore the marker down and re-added it on EVERY parent
-  // re-render (e.g. when a shop is selected) — that's the visible "flash" of
-  // all markers reloading on click. With primitive deps the marker is created
-  // once and only rebuilt if its coordinates or icon genuinely change.
   const [lat, lng] = position;
+  const props = React.useRef({ lat, lng, icon, title, visited, eventHandlers });
 
-  // Update eventHandlers ref when it changes
   React.useEffect(() => {
-    eventHandlersRef.current = eventHandlers;
-  }, [eventHandlers]);
+    props.current = { lat, lng, icon, title, visited, eventHandlers };
+  }, [lat, lng, icon, title, visited, eventHandlers]);
 
   React.useEffect(() => {
     if (!clusterGroup) return;
+    const initial = props.current;
+    const marker = L.marker([initial.lat, initial.lng], {
+      icon: initial.icon, title: initial.title, keyboard: true,
+    });
+    const applyLabel = () => {
+      const current = props.current;
+      marker.getElement()?.setAttribute("aria-label", current.visited ? `${current.title} · ביקרתי` : current.title);
+    };
 
-    // Create marker if it doesn't exist
-    if (!markerRef.current) {
-      // `title` gives a native tooltip + accessible name; `keyboard` keeps the
-      // marker focusable so it can be reached and activated via the keyboard.
-      markerRef.current = L.marker([lat, lng], { icon, title, alt: title, keyboard: true });
-
-      // Add click handler
-      markerRef.current.on('click', (e) => {
-        if (eventHandlersRef.current?.click) {
-          eventHandlersRef.current.click(e);
-        }
-      });
-
-      clusterGroup.addLayer(markerRef.current);
-    } else {
-      // Update marker position if it changed
-      if (markerRef.current.getLatLng().lat !== lat || markerRef.current.getLatLng().lng !== lng) {
-        markerRef.current.setLatLng([lat, lng]);
-      }
-      // Update icon if it changed (by comparing icon URLs or other properties)
-      if (markerRef.current.options.icon !== icon) {
-        markerRef.current.setIcon(icon);
-      }
-    }
+    markerRef.current = marker;
+    marker.on("add", applyLabel);
+    marker.on("click", (event) => props.current.eventHandlers?.click?.(event));
+    clusterGroup.addLayer(marker);
 
     return () => {
-      if (markerRef.current && clusterGroup) {
-        clusterGroup.removeLayer(markerRef.current);
-        markerRef.current.off('click');
-        markerRef.current = null;
-      }
+      clusterGroup.removeLayer(marker);
+      marker.off();
+      markerRef.current = null;
     };
-  }, [clusterGroup, lat, lng, icon, title]);
+  }, [clusterGroup]);
+
+  React.useEffect(() => {
+    const marker = markerRef.current;
+    if (!marker) return;
+    if (marker.getLatLng().lat !== lat || marker.getLatLng().lng !== lng) marker.setLatLng([lat, lng]);
+    if (marker.options.icon !== icon) marker.setIcon(icon);
+    marker.options.title = title;
+    const element = marker.getElement();
+    if (element) {
+      element.title = title;
+      element.setAttribute("aria-label", visited ? `${title} · ביקרתי` : title);
+    }
+  }, [clusterGroup, lat, lng, icon, title, visited]);
 
   return null;
 }

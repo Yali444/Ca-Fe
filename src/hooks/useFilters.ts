@@ -13,9 +13,12 @@ const LEGACY_STORAGE_KEY = "cafe-filters";
  * Kept as one object (rather than seven separate useState values) so the
  * transitions live in a single, testable reducer.
  */
+export type VisitFilterValue = "all" | "visited" | "unvisited";
+
 export interface FilterState {
   /** Selected brew-method tags; empty means "any". */
   selectedBrewMethods: string[];
+  visitFilter: VisitFilterValue;
   /** Only shops that sell beans. */
   sellsBeansFilter: boolean;
   /** Only favourited shops. */
@@ -34,6 +37,7 @@ export interface FilterState {
 
 export const initialFilterState: FilterState = {
   selectedBrewMethods: [],
+  visitFilter: "all",
   sellsBeansFilter: false,
   favoritesFilter: false,
   showOpenNowOnly: false,
@@ -53,6 +57,7 @@ export type FilterAction =
   | { type: "TOGGLE_ONLINE_ONLY" }
   | { type: "SET_REGION"; area: MainArea | null }
   | { type: "HYDRATE"; payload: Partial<FilterState> }
+  | { type: "SET_VISIT_FILTER"; value: VisitFilterValue }
   | { type: "RESET" };
 
 export function filterReducer(state: FilterState, action: FilterAction): FilterState {
@@ -90,6 +95,8 @@ export function filterReducer(state: FilterState, action: FilterAction): FilterS
       // Merge an externally-sourced partial (e.g. a shared URL) over current
       // state. Used once on mount so deep-linked filters land on the defaults.
       return { ...state, ...action.payload };
+    case "SET_VISIT_FILTER":
+      return { ...state, visitFilter: action.value };
     case "RESET":
       return initialFilterState;
     default:
@@ -133,6 +140,7 @@ export function useFilters() {
       toggleOnlineOnly: () => dispatch({ type: "TOGGLE_ONLINE_ONLY" }),
       setRegion: (area: MainArea | null) => dispatch({ type: "SET_REGION", area }),
       hydrate: (payload: Partial<FilterState>) => dispatch({ type: "HYDRATE", payload }),
+      setVisitFilter: (value: VisitFilterValue) => dispatch({ type: "SET_VISIT_FILTER", value }),
       reset: () => dispatch({ type: "RESET" }),
     },
   };

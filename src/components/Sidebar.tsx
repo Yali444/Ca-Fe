@@ -1,3 +1,6 @@
+import { Stamp } from "lucide-react";
+import { VisitFilter } from "@/components/passport/VisitFilter";
+import type { VisitFilterValue } from "@/hooks/useFilters";
 import { useEffect, useRef, type ReactNode } from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
@@ -52,6 +55,8 @@ interface SidebarProps {
   nearbyCount: number;
 
   favoritesFilter: boolean;
+  visitFilter: VisitFilterValue;
+  onVisitFilterChange: (value: VisitFilterValue) => void;
   sellsBeansFilter: boolean;
   noMatchaFilter: boolean;
   onlineOnlyFilter: boolean;
@@ -106,6 +111,8 @@ export function Sidebar({
   searchActiveDescendant,
   nearbyCount,
   favoritesFilter,
+  visitFilter,
+  onVisitFilterChange,
   sellsBeansFilter,
   noMatchaFilter,
   onlineOnlyFilter,
@@ -303,6 +310,11 @@ export function Sidebar({
                 <Icon name="Coffee" className="h-4 w-4" />
               </LiquidButton>
 
+              <a href="/passport" aria-label="דרכון הקפה שלי"
+                className="grid size-11 place-items-center rounded-lg text-muted-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-brand">
+                <Stamp className="size-4" aria-hidden="true" />
+              </a>
+
               {/* About button pinned to bottom */}
               <LiquidButton
                 type="button"
@@ -471,6 +483,10 @@ export function Sidebar({
                   <Icon name="Coffee" className="h-5 w-5" />
                   <span>רשימת מקומות</span>
                 </LiquidButton>
+                <a href="/passport" className="flex min-h-11 w-full items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-brand">
+                  <Stamp className="size-5" aria-hidden="true" />
+                  <span>דרכון הקפה שלי</span>
+                </a>
               </div>
 
               {/* Add Missing Place Button */}
@@ -506,6 +522,8 @@ export function Sidebar({
                     className="w-full"
                   />
                 ))}
+
+                <VisitFilter value={visitFilter} onChange={onVisitFilterChange} />
 
                 {/* ── Brew methods — equal-width chips in a row ── */}
                 <div className="pt-3 border-t border-slate-200/60 dark:border-slate-700/50">

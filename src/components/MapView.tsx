@@ -2,6 +2,7 @@ import "leaflet/dist/leaflet.css";
 import "leaflet.markercluster/dist/MarkerCluster.css";
 import "leaflet.markercluster/dist/MarkerCluster.Default.css";
 import type L from "leaflet";
+import { usePassport } from "@/hooks/usePassport";
 import { useMemo } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { MapContainer, Marker, Popup } from "react-leaflet";
@@ -11,6 +12,7 @@ import { SkeletonMapLoader } from "@/components/SkeletonLoader";
 import {
   createAddressMarker,
   createCafeMarker,
+  createCustomIcon,
   createCafeMarkerClosed,
   createMatchaMarker,
   createMatchaMarkerClosed,
@@ -37,6 +39,8 @@ interface MapViewProps {
   activeFilterCount: number;
   /** Shops with a physical location (online-only places excluded). */
   mapShops: CoffeeShop[];
+  listOnlyCount: number;
+  onOpenList: () => void;
   addressLocation: LatLng | null;
   userLocation: LatLng | null;
   lastSearchedAddress: string;
@@ -74,6 +78,8 @@ interface MapViewProps {
 export function MapView({
   activeFilterCount,
   mapShops,
+  listOnlyCount,
+  onOpenList,
   addressLocation,
   userLocation,
   lastSearchedAddress,
@@ -96,9 +102,16 @@ export function MapView({
   onSelectShop,
   onFlyToShopArrived,
 }: MapViewProps) {
+  const { data } = usePassport();
   // Marker icons are built here (inside the lazily-loaded map chunk) rather than
   // in the parent, so the Leaflet-dependent icon factory never reaches the main
   // bundle. Created once — they don't depend on props.
+  const visitedIcons = useMemo(() => ({
+    coffee: createCustomIcon("/images/Coffee Glass Blue.svg", { visited: true }),
+    coffeeClosed: createCustomIcon("/images/Coffee Glass Blue.svg", { visited: true, dimmed: true }),
+    matcha: createCustomIcon("/images/Matcha Leaf Green.svg", { visited: true }),
+    matchaClosed: createCustomIcon("/images/Matcha Leaf Green.svg", { visited: true, dimmed: true }),
+  }), []);
   const cafeMarker = useMemo(() => createCafeMarker(), []);
   const matchaMarker = useMemo(() => createMatchaMarker(), []);
   const cafeMarkerClosed = useMemo(() => createCafeMarkerClosed(), []);
@@ -228,9 +241,10 @@ export function MapView({
                   // and dim it when the place is currently closed, so the map
                   // shows what's open at a glance.
                   const open = isConfirmedOpenNow(shop.hours);
-                  const markerIcon = shop.type === 'matcha'
-                    ? (open ? matchaMarker : matchaMarkerClosed)
-                    : (open ? cafeMarker : cafeMarkerClosed);
+                  const visited = Boolean(shop.passportEligible && shop.datasetId && data.visits[shop.datasetId]);
+                  const markerIcon = shop.type === "matcha"
+                    ? (open ? (visited ? visitedIcons.matcha : matchaMarker) : (visited ? visitedIcons.matchaClosed : matchaMarkerClosed))
+                    : (open ? (visited ? visitedIcons.coffee : cafeMarker) : (visited ? visitedIcons.coffeeClosed : cafeMarkerClosed));
 
                   return (
                     <ClusteredMarker
@@ -238,6 +252,7 @@ export function MapView({
                       position={[shop.lat, shop.lng]}
                       icon={markerIcon}
                       title={shop.name}
+                      visited={visited}
                       eventHandlers={{
                         click: (e) => {
                           // Get the original browser event from Leaflet
@@ -255,7 +270,13 @@ export function MapView({
               nothing to say which filter emptied it or how to undo it. Sits
               beside the map (not inside MapContainer, whose children must be
               Leaflet layers) and shares the list view's recovery state. */}
-          {isBrowser && mapReady && !error && mapShops.length === 0 && (
+          {listOnlyCount > 0 && !error && (
+            <button type="button" onClick={onOpenList}
+              className="absolute start-3 top-16 z-[500] min-h-11 rounded-full border border-border bg-background px-4 text-xs font-medium text-foreground shadow-sm focus-visible:outline-2 focus-visible:outline-brand">
+              {listOnlyCount === 1 ? "מקום אחד מופיע ברשימה" : `${listOnlyCount} מקומות מופיעים ברשימה`}
+            </button>
+          )}
+          {isBrowser && mapReady && !error && mapShops.length === 0 && listOnlyCount === 0 && (
             <ResultsEmptyState
               variant="overlay"
               favoritesActive={favoritesActive}

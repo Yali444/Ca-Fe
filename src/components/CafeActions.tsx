@@ -1,5 +1,6 @@
 "use client";
 
+import { VisitButton, PassportStorageNotice } from "@/components/passport/VisitButton";
 import { useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { useFavorites } from "@/hooks/useFavorites";
@@ -20,10 +21,12 @@ export function CafeActions({
   datasetId,
   placeId,
   name,
+  passportEligible,
 }: {
   datasetId: string;
   placeId: string;
   name: string;
+  passportEligible?: boolean;
 }) {
   const { favorites, toggleFavorite } = useFavorites();
   const isFavorite = favorites.includes(placeId);
@@ -51,6 +54,7 @@ export function CafeActions({
 
   return (
     <div className="flex flex-wrap gap-3">
+      <VisitButton cafeId={datasetId} name={name} eligible={passportEligible} />
       <button
         type="button"
         onClick={() => toggleFavorite(placeId)}
@@ -74,6 +78,7 @@ export function CafeActions({
         <Icon name="Share2" className="h-4 w-4" />
         {copied ? "הקישור הועתק" : "שיתוף"}
       </button>
+      {passportEligible && <PassportStorageNotice />}
     </div>
   );
 }

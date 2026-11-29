@@ -14,6 +14,7 @@ export interface CoffeeShop extends BusinessDetails {
   id: string;
   /** Raw numeric id from cafes.json — the key /cafe/<id> is prerendered under. */
   datasetId?: string;
+  passportEligible?: boolean;
   name: string;
   location: string;
   address: string | null;
@@ -61,14 +62,13 @@ export const mapPlaceToCoffeeShop = (place: Place): CoffeeShop => {
   return {
     id: place.id,
     datasetId: place.datasetId,
+    passportEligible: place.passportEligible,
     name: place.name,
     location,
     address: place.address || null,
-    // Coordinates are guaranteed by the upstream filter in coffeeShops;
-    // the `?? 0` fallback is structurally unreachable but keeps the
-    // contract non-nullable.
-    lat: place.latitude ?? 0,
-    lng: place.longitude ?? 0,
+    // Reserve (0, 0) for locations that cannot be placed on the map.
+    lat: place.longitude == null ? 0 : place.latitude ?? 0,
+    lng: place.latitude == null ? 0 : place.longitude ?? 0,
     image: place.heroImage || DEFAULT_SHOP_IMAGE,
     specialty: "",
     description: place.description,
@@ -96,3 +96,14 @@ export const mapPlaceToCoffeeShop = (place: Place): CoffeeShop => {
     hidden: place.hidden,
   };
 };
+
+/** Coordinates are optional for catalogue and Passport listings. */
+export function hasShopCoordinates(shop: Pick<CoffeeShop, "lat" | "lng">): boolean {
+  return Number.isFinite(shop.lat) && Number.isFinite(shop.lng)
+    && (shop.lat !== 0 || shop.lng !== 0)
+    && Math.abs(shop.lat) <= 90 && Math.abs(shop.lng) <= 180;
+}
+
+export function canMapShop(shop: CoffeeShop): boolean {
+  return !shop.isOnlineOnly && hasShopCoordinates(shop);
+}

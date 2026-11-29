@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
+import { setPassportVisited } from "@/hooks/usePassport";
 import type { Place } from "@/types/place";
 import type { ComponentProps } from "react";
 import type { DetailPanel } from "./DetailPanel";
@@ -20,6 +21,7 @@ vi.mock("@/components/Sidebar", () => ({ Sidebar: (props: ComponentProps<typeof 
   <output data-testid="results">{props.nearbyCount}</output>
   {Object.entries(props.brewMethodCounts).map(([method, count]) => <button key={method} aria-pressed={props.selectedBrewMethods.includes(method)} onClick={() => props.onToggleBrewMethod(method)}>{method}:{count}</button>)}
   <button onClick={props.onToggleSellsBeansFilter}>beans</button>
+  <button onClick={() => props.onVisitFilterChange("visited")}>visits</button>
 </div> }));
 vi.mock("@/components/ShopCard", () => ({ default: () => null }));
 vi.mock("@/components/MobileFilterSheet", () => ({ MobileFilterSheet: () => null }));
@@ -79,4 +81,27 @@ it("counts shops in unmapped cities in the All chip before and after filtering",
   fireEvent.click(screen.getByRole("button", { name: "פילטר:2" }));
   expect(screen.getByRole("button", { name: "הכל 2" })).toBeInTheDocument();
   expect(screen.getByTestId("results")).toHaveTextContent("2");
+});
+
+it("updates map/list totals and brew facets as local visits change without updating public links", async () => {
+  state.places = [
+    place("coffee", ["פילטר"], { datasetId: "1", passportEligible: true, sellsBeans: true }),
+    place("matcha", ["מאצ'ה"], { datasetId: "2", passportEligible: true }),
+    place("pickup", ["פילטר"], { datasetId: "3", passportEligible: false }),
+  ];
+  render(<IsraelCoffeeGuide />);
+  fireEvent.click(screen.getByRole("button", { name: "visits" }));
+  expect(screen.getByTestId("results")).toHaveTextContent("0");
+  await act(async () => {
+    await setPassportVisited("1", "coffee", true);
+    await setPassportVisited("3", "pickup", true);
+  });
+  expect(screen.getByTestId("results")).toHaveTextContent("1");
+  expect(screen.getByRole("button", { name: "פילטר:1" })).toBeInTheDocument();
+  expect(window.location.search).toBe("");
+  fireEvent.click(screen.getByRole("button", { name: "beans" }));
+  expect(screen.getByTestId("results")).toHaveTextContent("1");
+  expect(window.location.search).toBe("?beans=1");
+  await act(async () => { await setPassportVisited("1", "coffee", false); });
+  expect(screen.getByTestId("results")).toHaveTextContent("0");
 });

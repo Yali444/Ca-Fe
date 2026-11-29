@@ -1,5 +1,6 @@
 "use client";
 
+import { VisitButton } from "@/components/passport/VisitButton";
 import React from "react";
 import { NewCafeBadge } from "@/components/NewCafeBadge";
 import Image from "next/image";
@@ -107,6 +108,8 @@ export function SelectionBubble({
                 <Icon name="ChevronLeft" className="h-3 w-3" />
               </span>
             </button>
+
+            <VisitButton cafeId={selectedShop.datasetId} name={selectedShop.name} eligible={selectedShop.passportEligible} compact />
 
             {/* Navigate — primary action */}
             <LiquidButton

@@ -1,5 +1,7 @@
 "use client";
 
+import { VisitFilter } from "@/components/passport/VisitFilter";
+import type { VisitFilterValue } from "@/hooks/useFilters";
 import { useEffect } from "react";
 import { AnimatePresence, motion, useDragControls } from "framer-motion";
 import { Icon } from "@/components/ui/Icon";
@@ -20,6 +22,8 @@ interface MobileFilterSheetProps {
   brewMethodCounts: Record<string, number>;
   sellsBeansFilter: boolean;
   favoritesFilter: boolean;
+  visitFilter: VisitFilterValue;
+  onVisitFilterChange: (value: VisitFilterValue) => void;
   noMatchaFilter: boolean;
   onlineOnlyFilter: boolean;
   showOpenNowOnly: boolean;
@@ -57,6 +61,8 @@ export function MobileFilterSheet({
   brewMethodCounts,
   sellsBeansFilter,
   favoritesFilter,
+  visitFilter,
+  onVisitFilterChange,
   noMatchaFilter,
   onlineOnlyFilter,
   showOpenNowOnly,
@@ -230,6 +236,8 @@ export function MobileFilterSheet({
               icon={<span className="text-sm leading-none shrink-0">📦</span>}
             />
           </div>
+
+          <VisitFilter value={visitFilter} onChange={onVisitFilterChange} />
 
           {/* Brew methods */}
           <div className="mt-4 border-t border-black/5 dark:border-white/10 pt-3">

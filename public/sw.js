@@ -12,6 +12,7 @@ const DATA_CACHE = 'cafe-data-v3'
 // at runtime by the fetch handler instead of precached here.
 const STATIC_ASSETS = [
   '/',
+  '/passport',
   '/data/cafes.json',
 ]
 
@@ -120,6 +121,19 @@ self.addEventListener('fetch', (event) => {
         })
     )
   }
+})
+
+// A direct first visit may finish loading route assets before this worker controls it.
+self.addEventListener('message', (event) => {
+  if (event.data?.type !== 'warm-passport-assets' || !Array.isArray(event.data.urls)) return
+  const paths = event.data.urls.slice(0, 80).filter((path) =>
+    typeof path === 'string' && /^\/_next\/static\/[a-zA-Z0-9_.\/-]+$/.test(path)
+  )
+  event.waitUntil(caches.open(STATIC_CACHE).then((cache) =>
+    Promise.allSettled(paths.map(async (path) => {
+      if (!(await cache.match(path))) await cache.add(path)
+    }))
+  ))
 })
 
 // Background sync for when connection is restored

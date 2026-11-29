@@ -733,3 +733,18 @@ body {
     display: none !important;
   }
 }
+
+.passport-marker-stamp {
+  position: absolute;
+  inset: auto -3px -2px auto;
+  display: grid;
+  width: 15px;
+  height: 15px;
+  place-items: center;
+  border: 1.5px solid white;
+  border-radius: 50%;
+  background: #123459;
+  color: white;
+  font: bold 10px/1 system-ui;
+  pointer-events: none;
+}

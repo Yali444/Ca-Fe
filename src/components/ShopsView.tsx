@@ -4,7 +4,7 @@ import { Icon } from "@/components/ui/Icon";
 import ShopCard from "@/components/ShopCard";
 import { ResultsEmptyState } from "@/components/ResultsEmptyState";
 import { LiquidButton } from "@/components/ui/liquid-glass-button";
-import type { CoffeeShop } from "@/lib/coffee-shop";
+import { hasShopCoordinates, type CoffeeShop } from "@/lib/coffee-shop";
 import { calculateDistance } from "@/lib/geo";
 import { formatPlacesCount } from "@/lib/hebrew-count";
 import type { MainArea } from "@/lib/israel-areas";
@@ -114,6 +114,9 @@ export function ShopsView({
       <div className="relative h-full flex flex-col p-0 md:p-8 max-w-full">
       <div
         ref={scrollRef}
+        data-passport-focus-area
+        tabIndex={-1}
+        aria-label="תוצאות המדריך"
         onScroll={handleScroll}
         className="flex-1 relative overflow-y-auto overflow-x-hidden overscroll-y-contain scroll-smooth"
       >
@@ -304,7 +307,7 @@ export function ShopsView({
                   <div className={`grid ${gridColsClass} gap-6 lg:grid-cols-3 w-full`}>
                     {paginatedFilteredShops.map((shop, index) => {
                       const sortLocation = addressLocation || userLocation;
-                      const distance = sortLocation
+                      const distance = sortLocation && hasShopCoordinates(shop)
                         ? calculateDistance(sortLocation.lat, sortLocation.lng, shop.lat, shop.lng)
                         : null;
 
