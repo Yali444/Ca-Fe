@@ -21,7 +21,7 @@ vi.mock("@/components/Sidebar", () => ({ Sidebar: (props: ComponentProps<typeof 
   {Object.entries(props.brewMethodCounts).map(([method, count]) => <button key={method} aria-pressed={props.selectedBrewMethods.includes(method)} onClick={() => props.onToggleBrewMethod(method)}>{method}:{count}</button>)}
   <button onClick={props.onToggleSellsBeansFilter}>beans</button>
 </div> }));
-vi.mock("@/components/ShopsView", () => ({ ShopsView: () => null }));
+vi.mock("@/components/ShopCard", () => ({ default: () => null }));
 vi.mock("@/components/MobileFilterSheet", () => ({ MobileFilterSheet: () => null }));
 vi.mock("@/components/SelectionBubble", () => ({ SelectionBubble: () => null }));
 vi.mock("@/components/DetailPanel", () => ({
@@ -68,4 +68,15 @@ it("restores new brew methods and region from a shared URL", () => {
   expect(screen.getByTestId("results")).toHaveTextContent("2");
   expect(screen.getByRole("button", { name: "מאצ'ה:1" })).toHaveAttribute("aria-pressed", "true");
   expect(screen.getByRole("button", { name: "פילטר:0" })).toBeInTheDocument();
+});
+
+
+it("counts shops in unmapped cities in the All chip before and after filtering", () => {
+  state.places.push(place("unmapped", ["פילטר"], { city: "עיר חדשה" }));
+  render(<IsraelCoffeeGuide />);
+  fireEvent.click(screen.getByRole("button", { name: "רשימת בתי קפה" }));
+  expect(screen.getByRole("button", { name: "הכל 6" })).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "פילטר:2" }));
+  expect(screen.getByRole("button", { name: "הכל 2" })).toBeInTheDocument();
+  expect(screen.getByTestId("results")).toHaveTextContent("2");
 });
