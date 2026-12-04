@@ -5556,5 +5556,28 @@
     "visitNote": "איסוף עצמי מיהודה ימית 10, יפו — מומלץ לתאם בוואטסאפ לפני הגעה",
     "phone": "052-4825586",
     "_last_updated": "2026-11-21"
+  },
+  {
+    "id": 165,
+    "name": "Rito Roaster",
+    "city": "ניר צבי",
+    "address": "ניר צבי (איסוף עצמי בתיאום מראש)",
+    "openingHours": "איסוף עצמי בתיאום מראש",
+    "description": "ריטו הוא בית קלייה קטן בניר צבי. קולים בו קפה ספיישלטי באצוות קטנות על מכונת Coffee-Tech FZ-94, סמוך למשלוח. בחנות אפשר להזמין פולים חד־זניים ותערובת אספרסו, עם משלוח לכל הארץ או איסוף עצמי מניר צבי בתיאום מראש.",
+    "vibeTags": [],
+    "instagramHandle": "rito_roaster",
+    "website": "https://rito.co.il",
+    "shopUrl": "https://rito.co.il/coffee",
+    "heroImage": "/images/rito-roaster.webp",
+    "isRoaster": true,
+    "sellsBeans": true,
+    "isOnlineOnly": true,
+    "roasteryOnly": true,
+    "businessType": "roastery",
+    "visitMode": "appointment",
+    "visitNote": "איסוף עצמי מניר צבי בתיאום מראש. משלוחים לכל הארץ.",
+    "phone": "055-6619335",
+    "addedAt": "2026-12-04",
+    "_last_updated": "2026-12-04"
   }
 ]
