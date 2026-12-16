@@ -5579,5 +5579,46 @@
     "phone": "055-6619335",
     "addedAt": "2026-12-04",
     "_last_updated": "2026-12-04"
+  },
+  {
+    "id": 166,
+    "name": "עמלי (Amali Roasters)",
+    "city": "קריית טבעון",
+    "address": "כיכר בן גוריון 1, קריית טבעון",
+    "openingHours": {
+      "sunday": "08:00-17:00",
+      "monday": "08:00-17:00",
+      "tuesday": "08:00-17:00",
+      "wednesday": "08:00-17:00",
+      "thursday": "08:00-17:00",
+      "friday": "08:00-13:00",
+      "saturday": "סגור"
+    },
+    "description": "בית קפה ובית קלייה משפחתי בכיכר בן גוריון במרכז קריית טבעון. בעמלי קולים פולי ספיישלטי חד־זניים במכונת Stronghold S8X ומגישים אספרסו ופילטר לצד מאפים וכריכים שמכינים במקום. אפשר לקנות פולים בבית הקפה או להזמין באתר עם משלוח לכל הארץ. כשר חלבי בהשגחת צהר.",
+    "brewMethods": "אספרסו, פילטר",
+    "vibeTags": [
+      "משפחתי",
+      "שכונתי וקהילתי",
+      "מאפים ואוכל"
+    ],
+    "instagramHandle": "amali.roasters",
+    "website": "https://www.amaliroast.com/",
+    "shopUrl": "https://www.amaliroast.com/category/all-products",
+    "phone": "050-5972008",
+    "coordinates": {
+      "lat": 32.7229875,
+      "lng": 35.1309066
+    },
+    "type": "coffee",
+    "isRoaster": true,
+    "sellsBeans": true,
+    "businessType": "cafe",
+    "visitMode": "public",
+    "_geocode_verified": true,
+    "google_place_id": "ChIJxQv5pwKzHRURAVYahyM21WE",
+    "google_name": "עמלי בית קפה - Amali Roasters",
+    "google_address": "כיכר בן גוריון 1, קרית טבעון, ישראל",
+    "addedAt": "2026-12-17",
+    "_last_updated": "2026-12-17"
   }
 ]
