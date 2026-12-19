@@ -984,7 +984,7 @@
       "saturday": "08:00-18:00"
     },
     "description": "בית קפה בקיבוץ מורן עם אווירה כפרית ושלווה. מתמחה בקפה איכותי ומאכלים טריים. משתמשים בתערובת מס' 5 של קפה אלג'יר מתל אביב.",
-    "brewMethods": "פילטר, אספרסו",
+    "brewMethods": "אספרסו",
     "vibeTags": [
       "ירוק וטבעי",
       "איכותי ומקצועי",
@@ -5620,5 +5620,40 @@
     "google_address": "כיכר בן גוריון 1, קרית טבעון, ישראל",
     "addedAt": "2026-12-17",
     "_last_updated": "2026-12-17"
+  },
+  {
+    "id": 167,
+    "name": "קפה 41",
+    "city": "חדרה",
+    "address": "הלל יפה 41, חדרה",
+    "openingHours": {
+      "sunday": "07:30-17:00",
+      "monday": "07:30-17:00",
+      "tuesday": "07:30-17:00",
+      "wednesday": "07:30-17:00",
+      "thursday": "07:30-17:00",
+      "friday": "07:30-14:30",
+      "saturday": "סגור"
+    },
+    "description": "בית קפה משפחתי ברחוב הלל יפה בחדרה, עם קפה ספשלטי, מאפים באפייה עצמית ואפשרויות טבעוניות.",
+    "vibeTags": [
+      "משפחתי",
+      "שכונתי וקהילתי",
+      "מאפים ואוכל"
+    ],
+    "instagramHandle": "__cafe41",
+    "phone": "053-2779441",
+    "coordinates": {
+      "lat": 32.4397553,
+      "lng": 34.9177075
+    },
+    "type": "coffee",
+    "businessType": "cafe",
+    "visitMode": "public",
+    "google_place_id": "ChIJ2VKI2W0THRURD6vlVscR2QY",
+    "google_name": "Café 41",
+    "google_address": "הלל יפה 41, חדרה, ישראל",
+    "addedAt": "2026-12-19",
+    "_last_updated": "2026-12-19"
   }
 ]
