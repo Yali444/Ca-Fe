@@ -1163,7 +1163,7 @@
       "מודרני ומעוצב"
     ],
     "instagramHandle": "caffe.and.flower",
-    "website": "https://wolt.com/he/isr/rishon-lezion-hashfela-area/venue/coffee-flower",
+    "website": "",
     "coordinates": {
       "lat": 31.960368,
       "lng": 34.806162
@@ -3592,13 +3592,13 @@
     "city": "תל אביב",
     "address": "האנגר 9, נמל תל אביב",
     "openingHours": {
-      "sunday": "09:00-21:00",
-      "monday": "09:00-21:00",
-      "tuesday": "09:00-21:00",
-      "wednesday": "09:00-21:00",
-      "thursday": "09:00-21:00",
-      "friday": "09:00-21:00",
-      "saturday": "09:00-21:00"
+      "sunday": "07:00-20:00",
+      "monday": "07:00-20:00",
+      "tuesday": "07:00-20:00",
+      "wednesday": "07:00-20:00",
+      "thursday": "07:00-20:00",
+      "friday": "07:00-15:00",
+      "saturday": "07:00-21:00"
     },
     "description": "בית קפה בתוך חנות האופנה, עובדים עם Mix & Matcha. מציעים חוויית שתייה אסתטית ויוקרתית מאוד.",
     "vibeTags": [
